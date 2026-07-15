@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vijdon GO - Admin Panel</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ApexCharts CSS/JS -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Yandex Maps JS API -->
+    <script src="https://api-maps.yandex.ru/2.1/?lang=uz_UZ" type="text/javascript"></script>
+    <!-- Main Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-container" class="auth-view active">
+        <div class="login-brand-side">
+            <img src="rasmlar/foto.png" alt="Vijdon GO Brand" class="login-brand-img">
+        </div>
+        <div class="login-form-side">
+            <div class="login-form-card">
+                <h2 class="form-title">Kirish</h2>
+                <p class="form-subtitle">Admin panelga kirish uchun ma'lumotlaringizni kiriting</p>
+                
+                <div id="login-error" class="login-error-msg"></div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username">Telefon raqami yoki email</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-user input-icon"></i>
+                            <input type="text" id="username" placeholder="+998 90 123-45-67 yoki email kiriting" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Parol</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <input type="password" id="password" placeholder="Parolni kiriting" required>
+                            <i class="fa-regular fa-eye toggle-password" id="toggle-pw-btn"></i>
+                        </div>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="remember-me" checked>
+                            <span class="checkmark"></span>
+                            Meni eslab qolish
+                        </label>
+                        <a href="#" class="forgot-password-link" id="forgot-pw-link">Parolni unutdingizmi?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Kirish</button>
+                </form>
+                
+                <div class="login-copyright">
+                    © 2024 Vijdon GO. Barcha huquqlar himoyalangan.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN ADMIN CONTAINER -->
+    <div id="admin-container" class="admin-layout">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">V</div>
+                <span class="sidebar-title">Vijdon GO</span>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <ul>
+                    <li class="menu-item active" data-page="asosiy">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Asosiy</span>
+                    </li>
+                    <li class="menu-item" data-page="buyurtmalar">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>Buyurtmalar</span>
+                    </li>
+                    <li class="menu-item" data-page="haydovchilar">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>Haydovchilar</span>
+                    </li>
+                    <li class="menu-item" data-page="mijozlar">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Mijozlar</span>
+                    </li>
+                    <li class="menu-item" data-page="safarlar">
+                        <i class="fa-solid fa-route"></i>
+                        <span>Safarlar</span>
+                    </li>
+                    <li class="menu-item" data-page="jonli_xarita">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span>Jonli xarita</span>
+                    </li>
+                    <li class="menu-item" data-page="xabarlar">
+                        <i class="fa-solid fa-message"></i>
+                        <span class="badge-dot-container">Xabarlar <span class="badge-dot" id="unread-chats-count" style="display:none;">3</span></span>
+                    </li>
+                    <li class="menu-item" data-page="tariflar">
+                        <i class="fa-solid fa-tags"></i>
+                        <span>Tariflar</span>
+                    </li>
+                    <li class="menu-item" data-page="tolovlar">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>To'lovlar</span>
+                    </li>
+                    <li class="menu-item" data-page="statistika">
+                        <i class="fa-solid fa-chart-simple"></i>
+                        <span>Statistika</span>
+                    </li>
+                    <li class="menu-item" data-page="sozlamalar">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Sozlamalar</span>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="logout-btn">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Chiqish</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- HEADER -->
+            <header class="content-header">
+                <h2 id="header-page-title">Asosiy</h2>
+                
+                <div class="header-right">
+                    <!-- Date Selector (Only shown on dashboard/stats usually, we'll keep it general or toggle) -->
+                    <div class="header-date-selector" id="header-date-selector">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="header-date-range">15 may 2024 - 21 may 2024</span>
+                    </div>
+                    
+                    <!-- Notification Bell -->
+                    <div class="header-notifications">
+                        <div class="notification-bell" id="notification-bell-btn">
+                            <i class="fa-regular fa-bell"></i>
+                            <span class="bell-badge" id="bell-badge-count">0</span>
+                        </div>
+                        <div class="notification-dropdown" id="notification-dropdown">
+                            <div class="notif-header">
+                                <h3>Bildirishnomalar</h3>
+                                <button class="btn-text" id="notif-mark-read">Barchasini o'qilgan deb belgilash</button>
+                            </div>
+                            <div class="notif-list" id="notif-list-container">
+                                <!-- Dynamic notifications -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Admin Info -->
+                    <div class="header-profile">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" alt="Avatar" class="avatar">
+                        <div class="profile-info">
+                            <span class="profile-name">Super Admin</span>
+                            <span class="profile-role">Admin</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- PAGE CONTENT VIEWS -->
+            <div class="page-view-container">
+                
+                <!-- 1. ASOSIY (DASHBOARD) -->
+                <section id="view-asosiy" class="page-view active">
+                    <!-- KPI cards grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Jami buyurtmalar</span>
+                                <h3 class="kpi-value" id="kpi-orders-count">1 248</h3>
+                                <span class="kpi-trend up" id="kpi-orders-trend"><i class="fa-solid fa-arrow-up"></i> +12.5%</span>
+                            </div>
+                            <div class="kpi-icon-wrapper blue">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Faol haydovchilar</span>
+                                <h3 class="kpi-value" id="kpi-drivers-count">342</h3>
+                                <span class="kpi-trend up" id="kpi-drivers-trend"><i class="fa-solid fa-arrow-up"></i> +8.3%</span>
+                            </div>
+                            <div class="kpi-icon-wrapper purple">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Jami mijozlar</span>
+                                <h3 class="kpi-value" id="kpi-customers-count">8 756</h3>
+                                <span class="kpi-trend up" id="kpi-customers-trend"><i class="fa-solid fa-arrow-up"></i> +15.7%</span>
+                            </div>
+                            <div class="kpi-icon-wrapper teal">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Jami daromad</span>
+                                <h3 class="kpi-value" id="kpi-revenue-count">125 680 000 so'm</h3>
+                                <span class="kpi-trend up" id="kpi-revenue-trend"><i class="fa-solid fa-arrow-up"></i> +18.6%</span>
+                            </div>
+                            <div class="kpi-icon-wrapper green">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts section -->
+                    <div class="charts-grid">
+                        <div class="chart-card-large">
+                            <div class="card-header-flex">
+                                <h3>Buyurtmalar statistikasi</h3>
+                                <div class="custom-select-wrapper">
+                                    <select id="dashboard-chart-period" class="form-select-sm">
+                                        <option value="hafta">Haftalik</option>
+                                        <option value="oy">Oylik</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="orders-area-chart" class="chart-container"></div>
+                        </div>
+                        
+                        <div class="chart-card-small">
+                            <h3>Buyurtmalar holati</h3>
+                            <div class="donut-chart-wrapper">
+                                <div id="orders-status-donut" class="donut-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Orders table -->
+                    <div class="table-card">
+                        <div class="card-header-flex">
+                            <h3>So'nggi buyurtmalar</h3>
+                            <button class="btn-text yellow-link" id="dash-view-all-orders-btn">Barchasini ko'rish <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mijoz</th>
+                                        <th>Manzil</th>
+                                        <th>Haydovchi</th>
+                                        <th>Holati</th>
+                                        <th>Narxi</th>
+                                        <th>Vaqt</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-orders">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 2. BUYURTMALAR -->
+                <section id="view-buyurtmalar" class="page-view">
+                    <div class="filter-bar">
+                        <div class="filter-group-left">
+                            <div class="input-wrapper search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="order-search" placeholder="Qidirish (ism, manzil, ID)">
+                            </div>
+                            <div class="custom-select-wrapper">
+                                <select id="order-status-filter" class="form-select">
+                                    <option value="all">Holat: Barchasi</option>
+                                    <option value="Yangi">Yangi</option>
+                                    <option value="Haydovchi qidirilmoqda">Haydovchi qidirilmoqda</option>
+                                    <option value="Qabul qilindi">Qabul qilindi</option>
+                                    <option value="Bajarilmoqda">Bajarilmoqda</option>
+                                    <option value="Bajarilgan">Bajarilgan</option>
+                                    <option value="Bekor qilingan">Bekor qilingan</option>
+                                </select>
+                            </div>
+                            <div class="custom-select-wrapper">
+                                <select id="order-driver-filter" class="form-select">
+                                    <option value="all">Haydovchi: Barchasi</option>
+                                </select>
+                            </div>
+                            <div class="input-wrapper date-picker">
+                                <input type="date" id="order-date-filter" class="form-select date-select">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mijoz</th>
+                                        <th>Qayerdan</th>
+                                        <th>Qayerga</th>
+                                        <th>Haydovchi</th>
+                                        <th>Tarif</th>
+                                        <th>Narxi</th>
+                                        <th>Holati</th>
+                                        <th>Sana</th>
+                                        <th class="actions-header">Amallar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="pagination-container">
+                            <span class="pagination-info" id="orders-pagination-info">Jami 0 ta buyurtma</span>
+                            <div class="pagination-buttons" id="orders-pagination-buttons">
+                                <!-- Dynamic pagination pages -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 3. HAYDOVCHILAR -->
+                <section id="view-haydovchilar" class="page-view">
+                    <div class="filter-bar">
+                        <div class="filter-group-left">
+                            <div class="input-wrapper search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="driver-search" placeholder="Qidirish (ism, telefon, ID)">
+                            </div>
+                            <div class="custom-select-wrapper">
+                                <select id="driver-status-filter" class="driver-filter form-select">
+                                    <option value="all">Holat: Barchasi</option>
+                                    <option value="Faol">Faol</option>
+                                    <option value="Dam olishda">Dam olishda</option>
+                                    <option value="Nofaol">Nofaol</option>
+                                    <option value="Bloklangan">Bloklangan</option>
+                                </select>
+                            </div>
+                            <div class="custom-select-wrapper">
+                                <select id="driver-city-filter" class="driver-filter form-select">
+                                    <option value="all">Shahar: Barchasi</option>
+                                    <option value="Toshkent">Toshkent</option>
+                                    <option value="Samarqand">Samarqand</option>
+                                    <option value="Buxoro">Buxoro</option>
+                                    <option value="Farg'ona">Farg'ona</option>
+                                    <option value="Andijon">Andijon</option>
+                                    <option value="Namangan">Namangan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filter-group-right">
+                            <button class="btn btn-primary" id="btn-add-driver">
+                                <i class="fa-solid fa-plus"></i> Haydovchi qo'shish
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Haydovchi</th>
+                                        <th>Telefon</th>
+                                        <th>Mashina</th>
+                                        <th>Reyting</th>
+                                        <th>Holat</th>
+                                        <th class="actions-header">Amallar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="drivers-table-body">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="pagination-container">
+                            <span class="pagination-info" id="drivers-pagination-info">Jami 342 haydovchi</span>
+                            <div class="pagination-buttons" id="drivers-pagination-buttons">
+                                <!-- Dynamic pagination -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 4. MIJOZLAR -->
+                <section id="view-mijozlar" class="page-view">
+                    <div class="filter-bar">
+                        <div class="filter-group-left">
+                            <div class="input-wrapper search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="customer-search" placeholder="Qidirish (ism, telefon, ID)">
+                            </div>
+                            <div class="custom-select-wrapper">
+                                <select id="customer-status-filter" class="form-select">
+                                    <option value="all">Holat: Barchasi</option>
+                                    <option value="Faol">Faol</option>
+                                    <option value="Bloklangan">Bloklangan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mijoz</th>
+                                        <th>Telefon</th>
+                                        <th>Buyurtmalar</th>
+                                        <th>Jami sarflangan</th>
+                                        <th>Oxirgi safar</th>
+                                        <th>Holat</th>
+                                        <th class="actions-header">Amallar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customers-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 5. SAFARLAR -->
+                <section id="view-safarlar" class="page-view">
+                    <div class="filter-bar">
+                        <div class="filter-group-left">
+                            <div class="input-wrapper search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="trip-search" placeholder="Qidirish (Mijoz, Haydovchi, ID)">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mijoz</th>
+                                        <th>Haydovchi</th>
+                                        <th>Qayerdan</th>
+                                        <th>Qayerga</th>
+                                        <th>Masofa</th>
+                                        <th>Narxi</th>
+                                        <th>Holati</th>
+                                        <th>Sana</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trips-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 6. JONLI XARITA -->
+                <section id="view-jonli_xarita" class="page-view">
+                    <div class="map-page-layout">
+                        <div class="map-sidebar">
+                            <h3>Haydovchilar va Safarlar</h3>
+                            <div class="map-filters-vertical">
+                                <button class="btn btn-filter-map active" data-map-filter="all">Barcha haydovchilar</button>
+                                <button class="btn btn-filter-map" data-map-filter="free">Bo'sh</button>
+                                <button class="btn btn-filter-map" data-map-filter="busy">Buyurtmada</button>
+                                <button class="btn btn-filter-map" data-map-filter="trips">Faol safarlar</button>
+                            </div>
+                            <hr class="map-divider">
+                            <div class="map-entities-list" id="map-entities-list">
+                                <!-- Active drivers / trips on map -->
+                            </div>
+                        </div>
+                        <div class="map-canvas-container">
+                            <div id="live-map-canvas" class="live-map-canvas"></div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 7. XABARLAR -->
+                <section id="view-xabarlar" class="page-view">
+                    <div class="messages-tabs">
+                        <button class="msg-tab-btn active" data-msg-pane="support-chat">Qo'llab-quvvatlash markazi</button>
+                        <button class="msg-tab-btn" data-msg-pane="promotions-campaign">Aksiya va chegirmalar</button>
+                    </div>
+                    
+                    <!-- Support Chat Pane -->
+                    <div class="msg-pane active" id="pane-support-chat">
+                        <div class="chat-system-layout">
+                            <div class="chat-sidebar">
+                                <div class="chat-search">
+                                    <div class="input-wrapper search-sm">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                        <input type="text" id="chat-search-input" placeholder="Qidirish...">
+                                    </div>
+                                </div>
+                                <div class="chat-list" id="chat-list-container">
+                                    <!-- Chat list items -->
+                                </div>
+                            </div>
+                            
+                            <div class="chat-window">
+                                <div class="chat-window-empty" id="chat-window-empty">
+                                    <i class="fa-regular fa-comments"></i>
+                                    <p>Muloqotni boshlash uchun chap tarafdan chat tanlang</p>
+                                </div>
+                                <div class="chat-window-active" id="chat-window-active" style="display:none;">
+                                    <div class="chat-header">
+                                        <div class="chat-header-user">
+                                            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200" alt="Avatar" id="chat-header-avatar" class="avatar">
+                                            <div>
+                                                <h4 id="chat-header-name">Kamil Raximov</h4>
+                                                <span id="chat-header-role" class="chat-role-tag">Mijoz</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="chat-messages-area" id="chat-messages-area">
+                                        <!-- Messages lists -->
+                                    </div>
+                                    <form class="chat-input-area" id="chat-send-form">
+                                        <input type="text" id="chat-msg-input" placeholder="Xabaringizni yozing..." required autocomplete="off">
+                                        <button type="submit" class="btn btn-primary btn-icon-only">
+                                            <i class="fa-solid fa-paper-plane"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Promotions Pane -->
+                    <div class="msg-pane" id="pane-promotions-campaign">
+                        <div class="promo-campaign-layout">
+                            <div class="card-promo-form">
+                                <h3>Yangi aksiya yoki bildirishnoma yaratish</h3>
+                                <form id="promo-creation-form">
+                                    <div class="form-group">
+                                        <label for="promo-title">Sarlavha</label>
+                                        <input type="text" id="promo-title" class="form-control" placeholder="Aksiya sarlavhasi..." required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="promo-text">Matn</label>
+                                        <textarea id="promo-text" class="form-control text-area-large" placeholder="Aksiya tafsilotlari va matni..." required rows="5"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="promo-image">Rasm URL (ixtiyoriy)</label>
+                                        <input type="text" id="promo-image" class="form-control" placeholder="Masalan: https://images.unsplash.com/photo-...">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="promo-target">Kimga yuborish</label>
+                                        <div class="custom-select-wrapper">
+                                            <select id="promo-target" class="form-select">
+                                                <option value="all">Mijozlar va haydovchilar</option>
+                                                <option value="customers">Barcha mijozlar</option>
+                                                <option value="drivers">Barcha haydovchilar</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Yuborish / Nashr qilish</button>
+                                </form>
+                            </div>
+                            
+                            <div class="card-promo-list">
+                                <h3>Yuborilgan aksiyalar tarixi</h3>
+                                <div class="promo-history-list" id="promo-history-container">
+                                    <!-- Dynamic promo cards -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 8. TARIFLAR -->
+                <section id="view-tariflar" class="page-view">
+                    <div class="filter-bar">
+                        <div class="filter-group-left">
+                            <h3>Tariflar ro'yxati</h3>
+                        </div>
+                        <div class="filter-group-right">
+                            <button class="btn btn-primary" id="btn-add-tariff">
+                                <i class="fa-solid fa-plus"></i> Tarif qo'shish
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tarif nomi</th>
+                                        <th>Tavsif</th>
+                                        <th>Asosiy narx</th>
+                                        <th>1 km narxi</th>
+                                        <th>1 daqiqa narxi</th>
+                                        <th>Holat</th>
+                                        <th class="actions-header">Amallar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tariffs-table-body">
+                                    <!-- Dynamic rows based on START, KOMFORT, BIZNES -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 9. TO'LOVLAR -->
+                <section id="view-tolovlar" class="page-view">
+                    <!-- KPI Cards for Financial metrics -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Jami tushum</span>
+                                <h3 class="kpi-value" id="fin-total-revenue">125 680 000 so'm</h3>
+                            </div>
+                            <div class="kpi-icon-wrapper green">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Haydovchilar daromadi</span>
+                                <h3 class="kpi-value" id="fin-drivers-share">100 544 000 so'm</h3>
+                            </div>
+                            <div class="kpi-icon-wrapper blue">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Vijdon GO komissiyasi</span>
+                                <h3 class="kpi-value" id="fin-commission">25 136 000 so'm</h3>
+                            </div>
+                            <div class="kpi-icon-wrapper yellow-bg">
+                                <i class="fa-solid fa-percent"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Bugungi to'lovlar</span>
+                                <h3 class="kpi-value" id="fin-today-payments">8 450 000 so'm</h3>
+                            </div>
+                            <div class="kpi-icon-wrapper teal">
+                                <i class="fa-solid fa-coins"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-bar">
+                        <div class="filter-group-left">
+                            <div class="custom-select-wrapper">
+                                <select id="payment-type-filter" class="form-select">
+                                    <option value="all">To'lov turi: Barchasi</option>
+                                    <option value="Naqd">Naqd</option>
+                                    <option value="Karta">Karta</option>
+                                </select>
+                            </div>
+                            <div class="input-wrapper date-picker">
+                                <input type="date" id="payment-date-filter" class="form-select date-select">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Sana</th>
+                                        <th>Buyurtma</th>
+                                        <th>Mijoz</th>
+                                        <th>Haydovchi</th>
+                                        <th>Summa</th>
+                                        <th>To'lov turi</th>
+                                        <th>Komissiya</th>
+                                        <th>Holat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payments-table-body">
+                                    <!-- Dynamic payments -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 10. STATISTIKA -->
+                <section id="view-statistika" class="page-view">
+                    <div class="filter-bar">
+                        <div class="filter-group-left">
+                            <div class="period-selectors" id="stats-period-buttons">
+                                <button class="btn btn-period active" data-period="bugun">Bugun</button>
+                                <button class="btn btn-period" data-period="hafta">Hafta</button>
+                                <button class="btn btn-period" data-period="oy">Oy</button>
+                                <button class="btn btn-period" data-period="yil">Yil</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-charts-container">
+                        <div class="chart-card-large">
+                            <h3>Safarlar va Buyurtmalar statistikasi</h3>
+                            <div id="stats-orders-chart" class="chart-container-large"></div>
+                        </div>
+                        <div class="chart-card-large">
+                            <h3>Daromad tahlili</h3>
+                            <div id="stats-revenue-chart" class="chart-container-large"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-grid" style="margin-top: 24px;">
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Yangi mijozlar</span>
+                                <h3 class="kpi-value" id="stats-new-cust">142 ta</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Faol haydovchilar</span>
+                                <h3 class="kpi-value" id="stats-active-driv">342 ta</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Bajarilgan safarlar</span>
+                                <h3 class="kpi-value" id="stats-completed-trips">842 ta</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-content">
+                                <span class="kpi-title">Bekor qilingan safarlar</span>
+                                <h3 class="kpi-value text-red" id="stats-cancelled-trips">150 ta</h3>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 11. SOZLAMALAR -->
+                <section id="view-sozlamalar" class="page-view">
+                    <div class="settings-tabs-wrapper">
+                        <div class="settings-sidebar">
+                            <button class="settings-tab-btn active" data-settings-section="general-settings">Umumiy sozlamalar</button>
+                            <button class="settings-tab-btn" data-settings-section="dispatch-settings">Buyurtma (Dispatch) sozlamalari</button>
+                            <button class="settings-tab-btn" data-settings-section="driver-settings">Haydovchi sozlamalari</button>
+                            <button class="settings-tab-btn" data-settings-section="map-settings">Xarita sozlamalari</button>
+                            <button class="settings-tab-btn" data-settings-section="notification-settings">Bildirishnomalar</button>
+                            <button class="settings-tab-btn" data-settings-section="profile-settings">Admin profili</button>
+                        </div>
+                        
+                        <div class="settings-content-panel">
+                            <!-- General Settings -->
+                            <div class="settings-pane active" id="general-settings">
+                                <h3>Umumiy sozlamalar</h3>
+                                <div class="settings-form-grid">
+                                    <div class="form-group">
+                                        <label>Tizim nomi</label>
+                                        <input type="text" class="form-control" value="Vijdon GO Taxi Panel">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Valyuta</label>
+                                        <input type="text" class="form-control" value="so'm">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Tizim tili</label>
+                                        <select class="form-select-control">
+                                            <option value="uz">O'zbekcha (Lotin)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <hr class="settings-divider">
+                                <h3>Prototipni tozalash va tiklash</h3>
+                                <p class="text-muted">Loyihaning boshlang'ich mock ma'lumotlarini tiklash yoki keshni tozalash mumkin.</p>
+                                <div style="margin-top: 15px;">
+                                    <button class="btn btn-danger" id="btn-reset-demo-data">Demo ma'lumotlarni tiklash</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Dispatch Settings -->
+                            <div class="settings-pane" id="dispatch-settings">
+                                <h3>Buyurtma va Dispatch Sozlamalari</h3>
+                                <form id="dispatch-settings-form">
+                                    <div class="form-group">
+                                        <label for="set-accept-time">Buyurtmani qabul qilish vaqti (soniya)</label>
+                                        <input type="number" id="set-accept-time" class="form-control" value="15" min="5" max="60">
+                                        <span class="input-help">Har bir haydovchiga buyurtmani qabul qilish uchun beriladigan vaqt (default: 15).</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-search-radius">Haydovchi qidirish radiusi (metr)</label>
+                                        <input type="number" id="set-search-radius" class="form-control" value="3000" min="500" max="10000">
+                                        <span class="input-help">Mijoz atrofidagi qidiruv radiusi.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="toggle-container">
+                                            <input type="checkbox" id="set-auto-dispatch" checked>
+                                            <span class="toggle-slider"></span>
+                                            Keyingi haydovchiga avtomatik yuborish
+                                        </label>
+                                        <span class="input-help" style="display:block; margin-top:5px;">Agar birinchi haydovchi 15 soniyada qabul qilmasa, avtomatik ravishda keyingi eng yaqin haydovchiga yuboriladi.</span>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="margin-top: 15px;">Sozlamalarni saqlash</button>
+                                </form>
+                            </div>
+                            
+                            <!-- Driver Settings -->
+                            <div class="settings-pane" id="driver-settings">
+                                <h3>Haydovchi qoidalari</h3>
+                                <div class="form-group">
+                                    <label>Eng kam haydovchi reytingi (bloklanish uchun)</label>
+                                    <input type="number" step="0.1" class="form-control" value="4.0">
+                                </div>
+                                <div class="form-group">
+                                    <label class="toggle-container">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                        Haydovchi balansini nazorat qilish
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Map settings -->
+                            <div class="settings-pane" id="map-settings">
+                                <h3>Xarita sozlamalari</h3>
+                                <div class="form-group">
+                                    <label>Boshlang'ich xarita koordinatalari (Toshkent)</label>
+                                    <input type="text" class="form-control" value="41.311081, 69.240562">
+                                </div>
+                                <div class="form-group">
+                                    <label>Yandex Maps API kaliti</label>
+                                    <input type="password" class="form-control" value="API_KEY_FREE_SANDBOX">
+                                </div>
+                            </div>
+                            
+                            <!-- Notification settings -->
+                            <div class="settings-pane" id="notification-settings">
+                                <h3>Bildirishnoma sozlamalari</h3>
+                                <div class="form-group">
+                                    <label class="toggle-container">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                        Yangi buyurtmalarda tovushli bildirishnoma
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label class="toggle-container">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                        Tizim xatoliklarini yozib borish (Logs)
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Admin profile settings -->
+                            <div class="settings-pane" id="profile-settings">
+                                <h3>Admin profili</h3>
+                                <div class="form-group">
+                                    <label>Ism</label>
+                                    <input type="text" class="form-control" value="Super Admin">
+                                </div>
+                                <div class="form-group">
+                                    <label>Telefon raqami</label>
+                                    <input type="text" class="form-control" value="+998 99 888-77-66">
+                                </div>
+                                <div class="form-group">
+                                    <label>Yangi parol</label>
+                                    <input type="password" class="form-control" placeholder="Yangi parolni kiriting">
+                                </div>
+                                <button class="btn btn-primary" style="margin-top: 15px;">Saqlash</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+            
+        </main>
+        
+    </div>
+
+    <!-- ==================== MODALS AND OVERLAYS ==================== -->
+    
+    <!-- 1. DRIVER ADD/EDIT MODAL -->
+    <div class="modal-overlay" id="modal-driver">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="driver-modal-title">Yangi haydovchi qo'shish</h3>
+                <button class="btn-close-modal" id="btn-close-driver-modal">&times;</button>
+            </div>
+            <form id="driver-form">
+                <input type="hidden" id="driver-form-id">
+                <div class="modal-body-scroll">
+                    <div class="modal-form-grid">
+                        <div class="form-group">
+                            <label for="driver-name">Ism</label>
+                            <input type="text" id="driver-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-surname">Familiya</label>
+                            <input type="text" id="driver-surname" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-phone">Telefon raqami</label>
+                            <input type="text" id="driver-phone" class="form-control" placeholder="+998 90 123-45-67" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-photo">Rasm URL</label>
+                            <input type="text" id="driver-photo" class="form-control" placeholder="https://images.unsplash.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-region">Viloyat</label>
+                            <select id="driver-region" class="form-select-control">
+                                <option value="Toshkent">Toshkent viloyati</option>
+                                <option value="Samarqand">Samarqand viloyati</option>
+                                <option value="Buxoro">Buxoro viloyati</option>
+                                <option value="Farg'ona">Farg'ona viloyati</option>
+                                <option value="Andijon">Andijon viloyati</option>
+                                <option value="Namangan">Namangan viloyati</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-city">Shahar</label>
+                            <input type="text" id="driver-city" class="form-control" value="Toshkent" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-car-brand">Mashina markasi</label>
+                            <input type="text" id="driver-car-brand" class="form-control" placeholder="Chevrolet" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-car-model">Mashina modeli</label>
+                            <input type="text" id="driver-car-model" class="form-control" placeholder="Cobalt" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-car-year">Mashina yili</label>
+                            <input type="number" id="driver-car-year" class="form-control" value="2022" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-car-color">Mashina rangi</label>
+                            <input type="text" id="driver-car-color" class="form-control" placeholder="To'q kulrang" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-car-plate">Davlat raqami</label>
+                            <input type="text" id="driver-car-plate" class="form-control" placeholder="01 A 345 BC" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-tariff">Tarif</label>
+                            <select id="driver-tariff" class="form-select-control">
+                                <option value="START">START</option>
+                                <option value="KOMFORT">KOMFORT</option>
+                                <option value="BIZNES">BIZNES</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-status">Haydovchi holati</label>
+                            <select id="driver-status" class="form-select-control">
+                                <option value="Faol">Faol</option>
+                                <option value="Dam olishda">Dam olishda</option>
+                                <option value="Nofaol">Nofaol</option>
+                                <option value="Bloklangan">Bloklangan</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-driver-modal">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-driver-modal">Haydovchi qo'shish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. DRIVER DETAILS VIEW MODAL -->
+    <div class="modal-overlay" id="modal-driver-details">
+        <div class="modal-card modal-large">
+            <div class="modal-header">
+                <h3>Haydovchi ma'lumotlari</h3>
+                <button class="btn-close-modal" id="btn-close-driver-details">&times;</button>
+            </div>
+            <div class="modal-body-scroll">
+                <div class="driver-details-grid">
+                    <!-- Driver Bio Header -->
+                    <div class="driver-profile-header">
+                        <img src="" alt="Driver Pic" id="det-driver-photo" class="driver-large-avatar">
+                        <div class="driver-profile-text">
+                            <h3 id="det-driver-fullname">Jasurbek Xasanov</h3>
+                            <span class="badge" id="det-driver-status">Faol</span>
+                            <p class="det-id">ID: <span id="det-driver-id">#D1258</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Info -->
+                    <div class="driver-meta-info">
+                        <div class="info-row"><strong>Telefon:</strong> <span id="det-driver-phone">+998 90 123-45-67</span></div>
+                        <div class="info-row"><strong>Mashina:</strong> <span id="det-driver-car">Cobalt, 2022</span></div>
+                        <div class="info-row"><strong>Davlat raqami:</strong> <span id="det-driver-plate">01 A 345 BC</span></div>
+                        <div class="info-row"><strong>Shahar/Viloyat:</strong> <span id="det-driver-city">Toshkent</span></div>
+                        <div class="info-row"><strong>Tarif:</strong> <span id="det-driver-tariff">START</span></div>
+                        <div class="info-row"><strong>Reyting:</strong> <span><span id="det-driver-rating">4.8</span> <i class="fa-solid fa-star text-yellow"></i></span></div>
+                        <div class="info-row"><strong>Qo'shilgan sana:</strong> <span id="det-driver-created">12.01.2024</span></div>
+                    </div>
+                </div>
+                
+                <hr class="modal-divider">
+                
+                <!-- Performance Statistics -->
+                <h4>Statistika ko'rsatkichlari</h4>
+                <div class="stats-quick-grid">
+                    <div class="stat-badge-box">
+                        <span class="title">Jami safarlar</span>
+                        <h4 id="det-stat-trips">154 ta</h4>
+                    </div>
+                    <div class="stat-badge-box">
+                        <span class="title">Bajarilgan</span>
+                        <h4 class="text-green" id="det-stat-completed">148 ta</h4>
+                    </div>
+                    <div class="stat-badge-box">
+                        <span class="title">Bekor qilingan</span>
+                        <h4 class="text-red" id="det-stat-cancelled">6 ta</h4>
+                    </div>
+                    <div class="stat-badge-box">
+                        <span class="title">Qabul qilish</span>
+                        <h4 id="det-stat-accept">96%</h4>
+                    </div>
+                    <div class="stat-badge-box">
+                        <span class="title">Jami daromad</span>
+                        <h4 class="text-green" id="det-stat-earnings">4 250 000 so'm</h4>
+                    </div>
+                    <div class="stat-badge-box">
+                        <span class="title">Onlayn vaqt</span>
+                        <h4 id="det-stat-online">42 soat</h4>
+                    </div>
+                </div>
+                
+                <hr class="modal-divider">
+                
+                <!-- History Table -->
+                <h4>Oxirgi safarlar</h4>
+                <div class="table-responsive">
+                    <table class="data-table-sm">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Mijoz</th>
+                                <th>Qayerdan</th>
+                                <th>Qayerga</th>
+                                <th>Narxi</th>
+                                <th>Holat</th>
+                                <th>Sana</th>
+                            </tr>
+                        </thead>
+                        <tbody id="det-driver-history">
+                            <!-- Dynamic history rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer flex-between">
+                <div class="left-actions">
+                    <button class="btn btn-danger" id="btn-det-delete">O'chirish</button>
+                    <button class="btn btn-warning" id="btn-det-block">Bloklash</button>
+                    <button class="btn btn-success" id="btn-det-unblock" style="display:none;">Blokdan chiqarish</button>
+                </div>
+                <div class="right-actions">
+                    <button class="btn btn-secondary" id="btn-det-close">Yopish</button>
+                    <button class="btn btn-primary" id="btn-det-edit">Tahrirlash</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ORDER DETAILS VIEW MODAL -->
+    <div class="modal-overlay" id="modal-order-details">
+        <div class="modal-card modal-large">
+            <div class="modal-header">
+                <h3>Buyurtma tafsilotlari - <span id="ord-id-title">#12540</span></h3>
+                <button class="btn-close-modal" id="btn-close-order-details">&times;</button>
+            </div>
+            <div class="modal-body-scroll">
+                <div class="order-details-grid-layout">
+                    <!-- Map Side -->
+                    <div class="order-map-side">
+                        <div id="order-route-map" style="width: 100%; height: 300px; border-radius: 8px; background: #eee;"></div>
+                        <p class="text-muted" style="font-size: 11px; margin-top: 5px; text-align: center;">Yandex Maps marshruti</p>
+                    </div>
+                    
+                    <!-- Information Side -->
+                    <div class="order-info-side">
+                        <span class="badge" id="ord-status-badge">Bajarilmoqda</span>
+                        
+                        <div class="info-section">
+                            <h4>Mijozlar (Yo'lovchilar)</h4>
+                            <div id="ord-passengers-container">
+                                <!-- Passenger items -->
+                            </div>
+                        </div>
+                        
+                        <div class="info-section">
+                            <h4>Haydovchi va Transport</h4>
+                            <div class="details-user-box" id="ord-driver-box">
+                                <img src="" alt="Driver Pic" id="ord-driver-avatar" class="avatar-sm">
+                                <div>
+                                    <strong id="ord-driver-name">Jasurbek Xasanov</strong>
+                                    <p id="ord-driver-phone">+998 90 123-45-67</p>
+                                    <p class="text-muted" style="font-size:12px;" id="ord-driver-car-desc">Cobalt (01 A 345 BC)</p>
+                                </div>
+                            </div>
+                            <div id="ord-no-driver" class="text-muted" style="display:none;">Haydovchi biriktirilmagan</div>
+                        </div>
+                        
+                        <div class="info-section">
+                            <h4>Moliyaviy ma'lumotlar</h4>
+                            <div class="info-row"><strong>Tarif:</strong> <span id="ord-tariff-name">START</span></div>
+                            <div class="info-row"><strong>Umumiy masofa:</strong> <span id="ord-distance">4.2 km</span></div>
+                            <div class="info-row"><strong>Narxi:</strong> <strong class="text-green" id="ord-price">45 000 so'm</strong></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="modal-divider">
+                
+                <div class="order-timeline">
+                    <h4>Vaqt ko'rsatkichlari</h4>
+                    <div class="timeline-steps">
+                        <div class="timeline-step">
+                            <span class="time-label" id="ord-time-created">12:40</span>
+                            <span class="step-dot"></span>
+                            <span class="step-text">Buyurtma yaratildi</span>
+                        </div>
+                        <div class="timeline-step">
+                            <span class="time-label" id="ord-time-accepted">12:41</span>
+                            <span class="step-dot"></span>
+                            <span class="step-text">Haydovchi qabul qildi</span>
+                        </div>
+                        <div class="timeline-step">
+                            <span class="time-label" id="ord-time-started">12:43</span>
+                            <span class="step-dot"></span>
+                            <span class="step-text">Safar boshlandi</span>
+                        </div>
+                        <div class="timeline-step">
+                            <span class="time-label" id="ord-time-ended">12:55</span>
+                            <span class="step-dot"></span>
+                            <span class="step-text">Safar yakunlandi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-close-order-det">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. CUSTOMER DETAILS VIEW MODAL -->
+    <div class="modal-overlay" id="modal-customer-details">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Mijoz ma'lumotlari</h3>
+                <button class="btn-close-modal" id="btn-close-customer-details">&times;</button>
+            </div>
+            <div class="modal-body-scroll">
+                <div class="customer-profile-block">
+                    <div class="avatar-large-name">
+                        <div class="avatar-large-placeholder" id="cust-det-initials">AN</div>
+                        <div>
+                            <h3 id="cust-det-name">Abdulloh Normurodov</h3>
+                            <span class="badge" id="cust-det-status">Faol</span>
+                        </div>
+                    </div>
+                    <hr class="modal-divider">
+                    <div class="info-row"><strong>Telefon:</strong> <span id="cust-det-phone">+998 90 999-88-77</span></div>
+                    <div class="info-row"><strong>Ro'yxatdan o'tgan:</strong> <span id="cust-det-created">15.02.2024</span></div>
+                    <div class="info-row"><strong>Buyurtmalar soni:</strong> <span id="cust-det-orders-count">24 ta</span></div>
+                    <div class="info-row"><strong>Jami sarflangan:</strong> <span id="cust-det-total-spent">1 240 000 so'm</span></div>
+                </div>
+                
+                <h4 style="margin-top: 20px;">Safar tarixi</h4>
+                <div class="table-responsive">
+                    <table class="data-table-sm">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Haydovchi</th>
+                                <th>Qayerdan</th>
+                                <th>Qayerga</th>
+                                <th>Narx</th>
+                                <th>Holat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cust-det-history">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer flex-between">
+                <div>
+                    <button class="btn btn-danger" id="btn-cust-block">Bloklash</button>
+                    <button class="btn btn-success" id="btn-cust-unblock" style="display:none;">Blokdan chiqarish</button>
+                </div>
+                <button class="btn btn-secondary" id="btn-cust-close">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. TARIFF ADD/EDIT MODAL -->
+    <div class="modal-overlay" id="modal-tariff">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="tariff-modal-title">Tarif qo'shish</h3>
+                <button class="btn-close-modal" id="btn-close-tariff-modal">&times;</button>
+            </div>
+            <form id="tariff-form">
+                <input type="hidden" id="tariff-form-key">
+                <div class="modal-body-scroll">
+                    <div class="form-group">
+                        <label for="tariff-name">Tarif nomi</label>
+                        <input type="text" id="tariff-name" class="form-control" required placeholder="Masalan: KOMFORT">
+                    </div>
+                    <div class="form-group">
+                        <label for="tariff-desc">Tavsif</label>
+                        <textarea id="tariff-desc" class="form-control" required placeholder="Tarifning qisqa tavsifi..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="tariff-base-price">Asosiy narx (kirish / posadka - so'm)</label>
+                        <input type="number" id="tariff-base-price" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tariff-km-price">1 km narxi (so'm)</label>
+                        <input type="number" id="tariff-km-price" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tariff-min-price">1 daqiqa kutish/safar narxi (so'm)</label>
+                        <input type="number" id="tariff-min-price" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-tariff-modal">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-tariff-modal">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. GENERIC CONFIRM MODAL -->
+    <div class="modal-overlay" id="modal-confirm">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <h3>Tasdiqlash</h3>
+                <button class="btn-close-modal" id="btn-close-confirm-modal">&times;</button>
+            </div>
+            <div class="modal-body-scroll">
+                <p id="confirm-msg">Haqiqatan ham bu amalni bajarmoqchimisiz?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-confirm">Yo'q</button>
+                <button class="btn btn-danger" id="btn-yes-confirm">Ha, tasdiqlayman</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
